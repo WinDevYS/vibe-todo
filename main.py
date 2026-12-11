@@ -42,20 +42,15 @@ def show_todos(todos):
     if not todos:
         print("할 일이 없습니다.")
         return
-    # enumerate(..., start=1)은 1부터 번호를 붙여 (번호, 할 일) 묶음을 만들어 줍니다.
-    print_table(list(enumerate(todos, start=1)), "할 일 목록")
 
-
-def print_table(rows, title):
-    """(번호, 할 일) 묶음의 리스트를 받아 표로 그립니다.
-    번호를 따로 받는 이유: 검색 결과에서도 원래 목록의 번호를 그대로 보여 주기 위해서입니다."""
     # 표를 만들고 칸(column)의 제목을 정합니다.
-    table = Table(title=title)
+    table = Table(title="할 일 목록")
     table.add_column("번호", justify="right")  # 숫자는 오른쪽 정렬
     table.add_column("상태", justify="center")  # 상태는 가운데 정렬
     table.add_column("할 일")
 
-    for number, todo in rows:
+    # enumerate(..., start=1)은 1부터 번호를 붙여 줍니다.
+    for number, todo in enumerate(todos, start=1):
         # [green]...[/green]처럼 대괄호 표시로 글자색을 정합니다. (rich의 마크업(markup) 문법)
         if todo["done"]:
             status = "[green]완료[/green]"
@@ -122,26 +117,6 @@ def delete_todo(todos):
     print(f"'{removed['title']}'을(를) 삭제했습니다.")
 
 
-def search_todos(todos):
-    """검색어가 제목에 들어간 할 일만 골라서 보여 줍니다."""
-    keyword = input("검색어: ").strip()
-    if not keyword:
-        print("검색어가 비어 있습니다.")
-        return
-    # casefold()는 영어 대소문자를 구분하지 않고 비교하게 해 줍니다. (예: "Milk"와 "milk")
-    # 번호는 원래 목록의 번호를 그대로 써서, 결과를 보고 바로 완료/삭제할 수 있게 합니다.
-    matches = [
-        (number, todo)
-        for number, todo in enumerate(todos, start=1)
-        if keyword.casefold() in todo["title"].casefold()
-    ]
-    if not matches:
-        # Text로 감싸서 검색어 안의 [대괄호]가 색상 표시로 잘못 읽히지 않게 합니다.
-        console.print(Text(f"'{keyword}'이(가) 들어간 할 일이 없습니다."))
-        return
-    print_table(matches, Text(f"검색 결과: '{keyword}' ({len(matches)}개)"))
-
-
 def main():
     # 시작할 때 파일에서 할 일 목록을 불러옵니다. (파일이 없으면 빈 목록)
     todos = load_todos()
@@ -150,7 +125,7 @@ def main():
     while True:
         print()
         print("===== 할 일 관리 =====")
-        print("1. 목록 보기  2. 추가  3. 완료  4. 삭제  5. 종료  6. 검색")
+        print("1. 목록 보기  2. 추가  3. 완료  4. 삭제  5. 종료")
         choice = input("메뉴를 선택하세요: ").strip()
 
         if choice == "1":
@@ -164,10 +139,8 @@ def main():
         elif choice == "5":
             print("프로그램을 종료합니다.")
             break  # while 반복을 빠져나갑니다.
-        elif choice == "6":
-            search_todos(todos)
         else:
-            print("1~6 중에서 골라 주세요.")
+            print("1~5 중에서 골라 주세요.")
 
 
 # 이 파일을 직접 실행했을 때만 main()을 호출합니다.
